@@ -8,10 +8,10 @@ from mysql.connector import Error
 
 
 db_config = {
-    'host': os.environ.get('MYSQL_HOST', 'localhost'),
-    'user': os.environ.get('MYSQL_USER', 'root'),
-    'password': os.environ.get('MYSQL_PASSWORD', ''),
-    'database': os.environ.get('MYSQL_DATABASE', 'premier_league')
+    'host': os.environ.get('DB_HOST', os.environ.get('MYSQL_HOST', 'localhost')),
+    'user': os.environ.get('DB_USER', os.environ.get('MYSQL_USER', 'root')),
+    'password': os.environ.get('DB_PASSWORD', os.environ.get('MYSQL_PASSWORD', '')),
+    'database': os.environ.get('DB_NAME', os.environ.get('MYSQL_DATABASE', 'premier_league'))
 }
 DEFAULT_CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'premier_league_2324.csv')
 
@@ -90,7 +90,7 @@ def import_match_data(conn, df, team_mapping):
     placeholders = ', '.join(['%s'] * num_cols)
     
     cols = ','.join(list(df.columns))
-    sql = f"INSERT INTO matches ({cols}) VALUES ({placeholders})"
+    sql = f"INSERT INTO matches ({cols}) VALUES ({placeholders}) ON DUPLICATE KEY UPDATE match_date=VALUES(match_date)"
     
    
     try:

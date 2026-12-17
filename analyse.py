@@ -6,10 +6,10 @@ from mysql.connector import Error
 
 
 db_config = {
-    'host': os.environ.get('MYSQL_HOST', 'localhost'),
-    'user': os.environ.get('MYSQL_USER', 'root'),
-    'password': os.environ.get('MYSQL_PASSWORD', ''),
-    'database': os.environ.get('MYSQL_DATABASE', 'premier_league')
+    'host': os.environ.get('DB_HOST', os.environ.get('MYSQL_HOST', 'localhost')),
+    'user': os.environ.get('DB_USER', os.environ.get('MYSQL_USER', 'root')),
+    'password': os.environ.get('DB_PASSWORD', os.environ.get('MYSQL_PASSWORD', '')),
+    'database': os.environ.get('DB_NAME', os.environ.get('MYSQL_DATABASE', 'premier_league'))
 }
 
 def create_db_connection(config):
