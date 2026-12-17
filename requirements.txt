@@ -1,3 +1,3 @@
-pandas
-mysql-connector-python
-openpyxl
+pandas>=2.0
+mysql-connector-python>=8.0
+openpyxl>=3.1

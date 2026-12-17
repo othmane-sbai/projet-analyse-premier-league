@@ -38,12 +38,14 @@ Expect one passing test. It checks 20 teams, 1,058 total points, the leading pai
 
 ### Rebuild the workbook
 
-For immediate review open `analyse_premier_league_2324.xlsx`. Create an empty MySQL database named `premier_league` and execute `schema.sql` in it. Set `DB_USER` and `DB_PASSWORD` in your local environment. Optionally set `DB_HOST` and `DB_NAME`.
+For immediate review open `analyse_premier_league_2324.xlsx`. Create an empty MySQL database named `premier_league` and execute `schema.sql` in it. Set `DB_USER` and `DB_PASSWORD` in your local environment. Optionally set `DB_HOST` and `DB_NAME`. The `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_HOST` and `MYSQL_DATABASE` names are also supported as fallbacks; `DB_*` values take precedence when both are set.
 
 ```powershell
 python import_data.py
 python analyse.py
 ```
+
+The importer defaults to the CSV next to the script, even when launched from another directory. To use another CSV, run `python import_data.py path/to/file.csv`; `python import_data.py --help` shows usage. Missing files and failed database connections exit with a non-zero status. Analysis rejects an empty matches table, and the exported ranking column is labelled `Rang`.
 
 The test runs the season query against SQLite in memory. The full import requires MySQL. The export replaces the workbook. In Tableau, plot points from the Classement sheet by team.
 
