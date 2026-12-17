@@ -1,94 +1,37 @@
-\# Analyse des Performances de la Premier League 2023/24
+# Premier League 2023–24
 
+How do home and away results contribute to each club’s final points total?
 
+**Stack** · Python, pandas, MySQL, Excel, openpyxl, Tableau
 
-!\[Tableau de Bord Premier League](dashboard.png)
+## Architecture
 
-
-
-Ce projet présente une analyse complète des données de la saison 2023/2024 de la Premier League anglaise, depuis la collecte des données jusqu'à la création d'un tableau de bord interactif.
-
-
-
-\## 🎯 Objectif
-
-
-
-L'objectif était de créer un pipeline de données fonctionnel pour extraire, stocker, analyser et visualiser les performances des équipes de football.
-
-
-
-\## 🛠️ Technologies Utilisées
-
-
-
-\- \*\*Langage :\*\* Python 3.13
-
-\- \*\*Bibliothèques Python :\*\* Pandas, mysql-connector-python
-
-\- \*\*Base de Données :\*\* MySQL
-
-\- \*\*Visualisation :\*\* Tableau Public
-
-\- \*\*Versionnage :\*\* Git \& GitHub
-
-
-
-\## 📁 Structure du Projet
-
-
-
+```mermaid
+flowchart TD
+CSV[Match CSV] --> Import[Team ID mapping] --> DB[MySQL teams and matches] --> Views[Home and away team rows] --> Excel[Three Excel sheets] --> Tableau[Points by club]
 ```
 
-Projet\_PremierLeague/
+`import_data.py` selects 16 fields, parses day-first dates and maps team names to IDs. The query in `analyse.py` joins teams twice. Each match becomes two team perspectives. A win earns three points and a draw earns one. Standings sort by points, goal difference and goals scored. The season data comes from [Football-Data](https://www.football-data.co.uk/englandm.php), file E0. `dashboard.png` shows a Tableau points chart. No editable Tableau workbook is included.
 
-├── premier\_league\_2324.csv     # Données brutes
+## Evidence and results
 
-├── import\_data.py              # Script d'importation en base de données
+A local recount of `premier_league_2324.csv` found 380 distinct home–away fixtures across 20 clubs, with 175 home wins, 82 draws and 123 away wins. The 1,246 goals average 3.28 per match. Manchester City earned 91 points and Arsenal 89, matching `Classement` rows 2–3. The home/away sheet assigns Arsenal 47 home points and 42 away. These are regulation-based totals before any administrative deductions.
 
-├── analyse.py                  # Script d'analyse des données
+## Local setup
 
-├── analyse\_premier\_league\_2324.xlsx  # Fichier de résultats de l'analyse
+Use PowerShell from the repository root. Create a virtual environment with `python -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`.
 
-└── README.md                   # Ce fichier
+For immediate review open `analyse_premier_league_2324.xlsx`. Create an empty MySQL database named `premier_league` and execute `schema.sql` in it. Set `DB_USER` and `DB_PASSWORD` in your local environment. Optionally set `DB_HOST` and `DB_NAME`.
 
+```powershell
+python -m pip install -r requirements.txt
+python -m unittest
+python import_data.py
+python analyse.py
 ```
 
+The test runs the season query against SQLite in memory. The full import requires MySQL. The export replaces the workbook. In Tableau, plot points from the Classement sheet by team.
 
+## Limitations and next steps
 
-\## 🚀 Comment lancer le projet
-
-
-
-1\.  \*\*Collecte des données :\*\* Télécharger le fichier `E0.csv` depuis \[football-data.co.uk](https://www.football-data.co.uk/englandm.php) et le renommer `premier\_league\_2324.csv`.
-
-2\.  \*\*Base de données :\*\* Créer la base et les tables MySQL en exécutant le script SQL fourni.
-
-3\.  \*\*Importation :\*\* Lancer le script `import\_data.py` après avoir configuré les identifiants de la base de données.
-
-4\.  \*\*Analyse :\*\* Lancer le script `analyse.py` pour générer le fichier Excel.
-
-5\.  \*\*Visualisation :\*\* Importer le fichier Excel dans Tableau pour recréer le tableau de bord.
-
-
-
-\## 📊 Résultat
-
-
-
-Le résultat final est un tableau de bord interactif disponible sur Tableau Public :
-
-https://public.tableau.com/views/AnalysePremierLeague202324/Feuille1?:language=en-US\&publish=yes\&:sid=\&:redirect=auth\&:display\_count=n\&:origin=viz\_share\_link
-
-
-
-\## 📈 Pistes d'amélioration
-
-
-
-\- Intégrer une API pour obtenir des données en temps réel.
-
-\- Développer un modèle de prédiction des résultats de matchs.
-
-\- Analyser les statistiques de joueurs individuels (buteurs, passeurs).
-
+The unique home/away key assumes one season per database. Reimporting an existing fixture refreshes its date only. Add season IDs and a correction workflow before combining seasons. Official point deductions require a separate adjustment table.

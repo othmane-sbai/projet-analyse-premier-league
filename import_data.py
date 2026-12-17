@@ -1,15 +1,16 @@
+import os
 import pandas as pd
 import mysql.connector
 from mysql.connector import Error
 
 
 db_config = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': 'otmane', 
-    'database': 'premier_league'
+    'host': os.getenv('DB_HOST', 'localhost'),
+    'user': os.getenv('DB_USER'),
+    'password': os.getenv('DB_PASSWORD'),
+    'database': os.getenv('DB_NAME', 'premier_league'),
 }
-csv_file_path = r"C:\Users\DELL\Desktop\Projects\Personnel\Projet_PremierLeague\premier_league_2324.csv"
+csv_file_path = 'premier_league_2324.csv'
 
 
 def create_db_connection(config):
@@ -86,7 +87,7 @@ def import_match_data(conn, df, team_mapping):
     placeholders = ', '.join(['%s'] * num_cols)
     
     cols = ','.join(list(df.columns))
-    sql = f"INSERT INTO matches ({cols}) VALUES ({placeholders})"
+    sql = f"INSERT INTO matches ({cols}) VALUES ({placeholders}) ON DUPLICATE KEY UPDATE match_date=VALUES(match_date)"
     
    
     try:

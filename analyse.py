@@ -1,13 +1,14 @@
+import os
 import pandas as pd
 import mysql.connector
 from mysql.connector import Error
 
 
 db_config = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': 'otmane', 
-    'database': 'premier_league'
+    'host': os.getenv('DB_HOST', 'localhost'),
+    'user': os.getenv('DB_USER'),
+    'password': os.getenv('DB_PASSWORD'),
+    'database': os.getenv('DB_NAME', 'premier_league'),
 }
 
 def create_db_connection(config):
@@ -33,7 +34,8 @@ def analyze_season_data(conn):
     
     
     
-    SELECT 
+    query = """
+    SELECT
         m.match_date, t1.name AS home_team, t2.name AS away_team,
         m.home_goals, m.away_goals, m.result
     FROM matches m
